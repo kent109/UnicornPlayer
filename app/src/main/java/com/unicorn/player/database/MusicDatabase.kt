@@ -6,14 +6,15 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import android.content.Context
+import com.unicorn.player.model.AiModelEntity
 import com.unicorn.player.model.Song
 import com.unicorn.player.model.Playlist
 import com.unicorn.player.model.PlaylistSong
 import com.unicorn.player.model.Cover
 
 @Database(
-    entities = [Song::class, Playlist::class, PlaylistSong::class, Cover::class],
-    version = 6,
+    entities = [Song::class, Playlist::class, PlaylistSong::class, Cover::class, AiModelEntity::class],
+    version = 7,
     exportSchema = false
 )
 abstract class MusicDatabase : RoomDatabase() {
@@ -21,6 +22,7 @@ abstract class MusicDatabase : RoomDatabase() {
     abstract fun songDao(): SongDao
     abstract fun playlistDao(): PlaylistDao
     abstract fun coverDao(): CoverDao
+    abstract fun aiModelDao(): AiModelDao
 
     companion object {
         @Volatile
@@ -59,6 +61,25 @@ abstract class MusicDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * 版本 6 → 7：新增 ai_models 表（AI 模型缓存）
+         */
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `ai_models` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`providerId` TEXT NOT NULL, `modelId` TEXT NOT NULL, " +
+                        "`displayName` TEXT NOT NULL, `isCustom` INTEGER NOT NULL, " +
+                        "`createdAt` INTEGER NOT NULL)"
+                )
+                database.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_ai_models_providerId_modelId` " +
+                        "ON `ai_models` (`providerId`, `modelId`)"
+                )
+            }
+        }
+
         fun getDatabase(context: Context): MusicDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -66,7 +87,7 @@ abstract class MusicDatabase : RoomDatabase() {
                     MusicDatabase::class.java,
                     "music_database"
                 )
-                    .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6) // 增量迁移，不清库
+                    .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7) // 增量迁移，不清库
                     // 仅降级时允许破坏性迁移（正常 APK 升级不会降级）。
                     // 不要用 fallbackToDestructiveMigration()：未来漏写 Migration 时
                     // 它会静默清空用户数据；保留缺失时 Room 直接抛异常，问题立刻暴露
