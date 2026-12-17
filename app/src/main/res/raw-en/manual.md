@@ -315,6 +315,8 @@ Tap **AI Integration** in Settings to configure an AI provider, API KEY and mode
 - **API KEY:** Enter the KEY and tap **Save** — it is stored encrypted on this device. Tap **Clear** to delete the saved KEY and reset the selected model.
 - **Select a model:** Tap **Select model** to fetch the provider's available text models on first use (cached afterwards). Supports **search**, **single selection**, **manual add**, **refresh**, and **long-press to delete**.
 - **Connectivity test:** Tap **Test connectivity** to send a lightweight request to the selected model; the result is shown on the page.
+- **Enable switch:** The switch at the far right of the title bar toggles AI capability (on by default). When off, the page content (provider / model / API KEY / connectivity test) is dimmed and does not respond to touches; turn it back on to restore.
+- **Clear confirmation:** Tapping **Clear** opens a confirmation dialog first, warning that clearing the API KEY also clears the selected model and requires reconfiguration. Tap **Delete** to actually clear, or **Cancel** to keep all data.
 
 ### 📤 Share Music
 
@@ -351,7 +353,7 @@ Tap **Feedback** in Settings to send us a question or suggestion:
 - **Details:** Enter a detailed description or suggestion
 - **Contact:** Enter your contact (email, QQ, etc.) or leave it anonymous so we can get back to you
 
-Feedback automatically includes device model and app version. We do not and have no permission to collect phone number, IP address, location, or other private information.
+Feedback automatically includes device model and app version. We do not collect phone number, IP address, location, or other private information.
 
 ### ❓ FAQ
 
