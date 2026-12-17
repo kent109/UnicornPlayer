@@ -1,5 +1,5 @@
 {
-  "versionCode": 63,
-  "versionName": "1.5.6",
-  "changelog": "修复已知问题"
+  "versionCode": 64,
+  "versionName": "1.5.7",
+  "changelog": "AI生成歌词(alpha)"
 }
