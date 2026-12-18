@@ -491,6 +491,9 @@
     <string name="ai_select_model_none">未选择</string>
     <string name="ai_api_key_label">API KEY</string>
     <string name="ai_api_key_hint">请输入 API KEY</string>
+    <string name="ai_api_key_tip_content">API KEY 加密存储在应用数据，仅限于用户个人使用，本应用不会收集和上传，参考%1$s</string>
+    <string name="ai_api_key_tip_link_label">《隐私政策》</string>
+    <string name="ai_api_key_tip_learned">了解</string>
     <string name="ai_api_key_saved">API KEY 已保存</string>
     <string name="ai_key_saved">已保存</string>
     <string name="ai_clear">清除</string>
@@ -543,4 +546,7 @@
     <string name="ai_setup_config_message">尚未选择 AI 提供商或模型，请在「AI 集成」页面完成设置后再生成歌词。</string>
     <string name="ai_setup_api_key_message">当前提供商尚未保存 API KEY，请在「AI 集成」页面保存后再生成歌词。</string>
     <string name="ai_go_to_settings">去设置</string>
+	
+	<string name="loading_generating">生成中</string>
+    <string name="loading_indicator_desc">生成中</string>
 </resources>
