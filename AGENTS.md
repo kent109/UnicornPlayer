@@ -18,9 +18,10 @@ gradle clean                      # 清理构建
 | 项 | 值 |
 |----|----|
 | 包名 | `com.unicorn.player` |
-| minSdk / targetSdk | 29 / 35 |
+| minSdk / targetSdk | 30 / 37 |
 | 架构 | MVVM + Repository |
-| ViewBinding | 已启用（`app/build.gradle`） |
+| UI 技术栈 | **新 UI 一律 Jetpack Compose**（Kotlin 2.4.21 compose 插件 + BOM 2026.12.00 / material3）；存量 View 页面渐进迁移，不强拆 |
+| ViewBinding | 已启用（`app/build.gradle`），存量 View 页面继续使用 |
 | 模块 | `app/` + `equalizer/`（库项目） |
 | ExoPlayer | media3 1.9.x（`androidx.media3.exoplayer.ExoPlayer`） |
 | Room | 2.5.1（KAPT，参数名需 `javaParameters = true`） |
@@ -74,7 +75,7 @@ com.unicorn.player/
 
 ## Service 职责拆分模式（通用范式）
 
-MusicService 从 3127 → ~2020 行，采用**闭包注入**替代直接字段访问：
+MusicService 采用**闭包注入**替代直接字段访问：
 
 | 安全级别 | 模式 | 例子 |
 |---------|------|------|
@@ -89,20 +90,21 @@ MusicService 从 3127 → ~2020 行，采用**闭包注入**替代直接字段�
 
 - **Room 数据库（版本 3）**：Song、Playlist、PlaylistSong、Artist、Cover 实体；SongDao、PlaylistDao、CoverDao；`fallbackToDestructiveMigration()`
 - **DataStore（Preferences 1.0.0）**：`UnicornDataStores.kt` 里 3 个顶层扩展（themeDataStore/scanFiltersDataStore/lyricsDataStore）
-- **SAF**：DocumentFile 1.0.0（直接权限不可用时走 SAF）
+- **SAF**：DocumentFile 1.0.1（直接权限不可用时走 SAF）
 
 ## 依赖
 
-**需要 KAPT**：Room 2.5.1、Glide 4.16.0
+**需要 KAPT**：Room 2.5.1、Glide 5.0.10
 
 **关键库**：
-- Room 2.5.1、Glide 4.16.0、DataStore 1.0.0
-- media3 1.9.x（Player/MediaSession）
+- Room 2.5.1、Glide 5.0.10、DataStore 1.0.0
+- **Jetpack Compose**：BOM 2026.12.00（ui / material3 / ui-tooling）、activity-compose 1.10.1、lifecycle-runtime-compose 2.9.1
+- media3 1.11.1（Player/MediaSession）
 - SmartRefreshLayout 3.0.0-alpha
-- OkHttp 4.12.0、Gson 2.10.1
-- Kotlinx Serialization 1.11.0
-- opencc4j 1.14.0（繁简转换）、pinyin4j 2.5.1（拼音排序）
-- DocumentFile 1.0.0（SAF）
+- OkHttp 5.5.1、Gson 2.15.0
+- Kotlinx Serialization 1.13.0
+- opencc4j 1.6.0（繁简转换）、pinyin4j 2.5.1（拼音排序）
+- DocumentFile 1.0.1（SAF）
 
 ## 代码规范
 

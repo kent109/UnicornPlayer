@@ -21,7 +21,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
-import okhttp3.internal.immutableListOf
 import java.io.File
 import java.util.Locale
 import kotlin.math.absoluteValue
@@ -192,7 +191,7 @@ class MusicRepository(private val context: Context) {
         if (artist.isNullOrEmpty()) {
             return true
         }
-        val list = immutableListOf("<unknown>", "unknown")
+        val list = listOf("<unknown>", "unknown")
         return list.contains(artist.lowercase(Locale.getDefault()))
     }
 
@@ -200,7 +199,7 @@ class MusicRepository(private val context: Context) {
         if (album.isNullOrEmpty()) {
             return true
         }
-        val list = immutableListOf("<unknown>", "unknown", "download", "document")
+        val list = listOf("<unknown>", "unknown", "download", "document")
         if (list.contains(album.lowercase(Locale.getDefault()))) {
             return true
         }

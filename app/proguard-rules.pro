@@ -33,16 +33,24 @@
 }
 
 # ============================================================
-# 项目自身类：所有子包 + 根包 Application 入口
-# com.unicorn.player.<任意子包> 全通配，覆盖：
-#   model / database / service / viewmodel / util(+子包) / equalizer /
-#   activity / ui / ui.player / adapter / playback / repository / manager /
-#   widget / diagnostics / UnicornPlayerApplication
+# 项目自身类（精细化 keep）
+# App 代码无 Class.forName/getDeclaredField 反射点，无反射依赖的类
+# 全部交给 R8 裁剪混淆。仅保留「按字段名访问」的 Gson 模型类：
+#   - EqualizerConfig / PlaylistExportData 无 @SerializedName，
+#     字段名即 JSON key，混淆会改变导出/导入格式；
+#   - UpdateHelper$VersionInfo 已用 @SerializedName 标注全部字段，
+#     保留整类以防后续新增字段漏标注。
+# 清单/布局 XML 引用的组件、Glide 模块由 AGP 自动生成规则保留；
+# Room 经生成代码直接引用，同样无需 keep。
+# UnicornPlayerApplication 由清单引用自动保留，无需显式规则。
+# 注意：混淆后 release 日志/崩溃栈中类名不再是 com.unicorn.player 原名，
+# 需用 mapping.txt 反解（CallStack.callerTrace 的包名前缀过滤随之失效，仅影响诊断日志）。
 # ============================================================
--keep class com.unicorn.player.** { *; }
 
-# 必须 keep UnicornPlayerApplication 本身（根包唯一类）
--keep class com.unicorn.player.UnicornPlayerApplication { *; }
+# Gson 模型类
+-keep class com.unicorn.player.equalizer.EqualizerConfig { *; }
+-keep class com.unicorn.player.model.PlaylistExportData { *; }
+-keep class com.unicorn.player.util.UpdateHelper$VersionInfo { *; }
 
 # Room Entity / DAO 注解保留
 -keepclassmembers class ** {
@@ -59,12 +67,15 @@
 -keepnames class okhttp3.internal.publicsuffix.PublicSuffixDatabase
 
 # ============================================================
-# Gson
+# Gson（不再整库 keep：gson 2.10.1 JAR 自带 consumer 规则，
+# 此处按官方示例保留反射所需的 TypeToken/Type 与适配器接口）
 # ============================================================
 -keepattributes Signature
 -keepattributes *Annotation*
 -dontwarn sun.misc.**
--keep class com.google.gson.** { *; }
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+-keep public class * implements java.lang.reflect.Type
 -keep class * implements com.google.gson.TypeAdapterFactory
 -keep class * implements com.google.gson.JsonSerializer
 -keep class * implements com.google.gson.JsonDeserializer
@@ -87,9 +98,10 @@
 -dontwarn com.github.bifan_wei.lrcview.**
 
 # ============================================================
-# Kyrie (矢量动画库，反射访问私有字段)
+# Kyrie (矢量动画库，反射访问私有字段：保留字段名即可，
+# 类本身允许裁剪/混淆，未使用的类不再整体保留)
 # ============================================================
--keep class com.github.alexjlockwood.kyrie.** { *; }
+-keepclassmembers class com.github.alexjlockwood.kyrie.** { <fields>; }
 -dontwarn com.github.alexjlockwood.kyrie.**
 
 # ============================================================
